@@ -63,6 +63,11 @@ public class ChatService {
         }
 
     public String chat(String userMessage) {
+                // Validate API key
+                if (apiKey == null || apiKey.trim().isEmpty()) {
+                        return "Error: API key tidak dikonfigurasi. Silakan set CHATBOT_API_KEY di environment variable.";
+                }
+
                 // 1) Retrieve top-k docs relevant to the user message
                 List<Integer> top = retrieveTopK(userMessage, 2);
 
@@ -100,16 +105,22 @@ public class ChatService {
 
                 HttpEntity<Map<String, Object>> request = new HttpEntity<>(body, headers);
 
-                ResponseEntity<Map> response = restTemplate.postForEntity(apiUrl, request, Map.class);
+                try {
+                        ResponseEntity<Map> response = restTemplate.postForEntity(apiUrl, request, Map.class);
 
-                if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
-                        List<Map> choices = (List<Map>) response.getBody().get("choices");
-                        if (choices != null && !choices.isEmpty()) {
-                                Map message = (Map) choices.get(0).get("message");
-                                return message.get("content").toString();
+                        if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
+                                List<Map> choices = (List<Map>) response.getBody().get("choices");
+                                if (choices != null && !choices.isEmpty()) {
+                                        Map message = (Map) choices.get(0).get("message");
+                                        return message.get("content").toString();
+                                }
                         }
+                        return "Maaf, terjadi kesalahan pada sistem. Silakan coba lagi.";
+                } catch (Exception e) {
+                        System.err.println("Chat error: " + e.getMessage());
+                        e.printStackTrace();
+                        return "Error: " + e.getMessage();
                 }
-                return "Maaf, terjadi kesalahan pada sistem. Silakan coba lagi.";
     }
 
         // Very small retrieval using TF cosine similarity
