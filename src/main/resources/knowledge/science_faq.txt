@@ -1,0 +1,17 @@
+Siklus air:
+- Evaporasi (penguapan) — air menguap dari permukaan laut, danau, dan tumbuhan ke udara.
+- Kondensasi — uap air mendingin dan membentuk awan (tetesan air).
+- Presipitasi — awan melepaskan air sebagai hujan, salju, atau hujan es.
+- Infiltrasi dan aliran permukaan — air meresap ke dalam tanah atau mengalir kembali ke badan air.
+
+Fotosintesis (singkat):
+- Proses pada tumbuhan hijau menggunakan cahaya matahari, air, dan karbon dioksida untuk menghasilkan glukosa (makanan) dan oksigen sebagai hasil samping.
+- Persamaan sederhana: 6CO2 + 6H2O + cahaya → C6H12O6 + 6O2.
+
+Hukum Newton (ringkas):
+- Hukum I (Inersia): benda tetap diam atau bergerak lurus beraturan jika resultan gaya nol.
+- Hukum II: percepatan sebanding dengan gaya dan berbanding terbalik dengan massa (F = m × a).
+- Hukum III: setiap aksi mempunyai reaksi yang sama besar dan berlawanan arah.
+
+Perubahan wujud zat:
+- Padat → Cair (mencair), Cair → Gas (menguap/evaporasi), Gas → Cair (kondensasi), Cair → Padat (membeku), Padat → Gas (sublimasi).

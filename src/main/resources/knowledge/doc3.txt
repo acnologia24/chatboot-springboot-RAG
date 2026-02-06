@@ -1,0 +1,1 @@
+Use small knowledge bases for local testing. A simple bag-of-words similarity is sufficient for demonstration, but production systems use vector embeddings and ANN indexes.

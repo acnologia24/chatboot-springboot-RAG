@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatbot Mistral</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <!-- styles moved to static/css/style.css -->
+</head>
+<body>
+
+<!-- Theme Toggle Button -->
+<button class="theme-toggle" id="themeToggle" title="Toggle Dark/Light Mode">
+    <i class="fas fa-moon"></i>
+</button>
+
+<!-- Hero Section -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-blob blob-1"></div>
+    <div class="hero-blob blob-2"></div>
+    <h1>Selamat Datang di Chatbot Mistral</h1>
+    <p>Dapatkan jawaban untuk semua pertanyaan Anda tentang materi SD, SMP, dan SMA. Tanya kapan saja, jawaban siap membantu Anda belajar!</p>
+    <div class="hero-features">
+      <div class="feature">
+        <i class="fas fa-book"></i>
+        <span>Materi Komprehensif</span>
+      </div>
+      <div class="feature">
+        <i class="fas fa-lightning-bolt"></i>
+        <span>Respons Instan</span>
+      </div>
+      <div class="feature">
+        <i class="fas fa-brain"></i>
+        <span>AI Berpengetahuan</span>
+      </div>
+    </div>
+    <button class="cta-button" onclick="openChat()">Mulai Bertanya</button>
+  </div>
+</section>
+
+<!-- Floating chat toggle button -->
+<div class="chat-toggle" id="chatToggle" aria-label="Open chat" title="Chatbot">
+    <i class="fas fa-comment-alt fa-lg"></i>
+    <span class="badge" id="unread" style="display:none">1</span>
+</div>
+
+<!-- Floating chat panel (hidden by default) -->
+<div class="floating-chat" id="floatingChat" style="display:none">
+  <div class="chat-panel">
+    <div class="chat-header">
+      <div class="header-left">
+        <div class="avatar"><i class="fas fa-robot"></i></div>
+        <div>
+          <div class="title">Chatbot Mistral</div>
+          <div class="subtitle"><span class="status-dot"></span> Siap Membantu</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <button class="header-btn" onclick="closeChat()" title="Close"><i class="fas fa-times"></i></button>
+      </div>
+    </div>
+
+    <div id="chat" class="chat-window"></div>
+
+    <div class="chat-input">
+      <input type="text" id="message" placeholder="Tulis pertanyaan..." onkeydown="if(event.key==='Enter') send()">
+      <button id="sendBtn" onclick="send()" title="Kirim"><i class="fas fa-paper-plane"></i></button>
+    </div>
+  </div>
+</div>
+
+<script>
+// Theme toggle
+const themeToggle = document.getElementById('themeToggle');
+const htmlElement = document.documentElement;
+
+// Load theme preference from localStorage
+function loadTheme() {
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'dark') {
+        document.body.classList.add('dark-mode');
+        updateThemeIcon();
+    } else {
+        document.body.classList.remove('dark-mode');
+        updateThemeIcon();
+    }
+}
+
+function updateThemeIcon() {
+    const isDark = document.body.classList.contains('dark-mode');
+    themeToggle.innerHTML = isDark ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+}
+
+themeToggle.addEventListener('click', () => {
+    document.body.classList.toggle('dark-mode');
+    const isDark = document.body.classList.contains('dark-mode');
+    localStorage.setItem('theme', isDark ? 'dark' : 'light');
+    updateThemeIcon();
+});
+
+// Load theme on page load
+loadTheme();
+
+// Toggle chat open
+const chatToggle = document.getElementById('chatToggle');
+const floatingChat = document.getElementById('floatingChat');
+function openChat() {
+  floatingChat.style.display = 'block';
+  // trigger open animation
+  setTimeout(()=> floatingChat.classList.add('open'), 10);
+  chatToggle.style.display = 'none';
+}
+function closeChat() {
+  floatingChat.classList.remove('open');
+  // wait for animation then hide
+  setTimeout(()=> floatingChat.style.display = 'none', 220);
+  chatToggle.style.display = 'flex';
+}
+chatToggle.addEventListener('click', openChat);
+
+function send() {
+        const msgEl = document.getElementById("message");
+        let msg = msgEl.value;
+        if (msg.trim() === '') return;
+        const chat = document.getElementById("chat");
+        
+        // User message
+        const userMessage = document.createElement("div");
+        userMessage.className = "message user-message";
+        userMessage.innerHTML = `<div class='bubble'>${escapeHtml(msg)}</div>`;
+        chat.appendChild(userMessage);
+        msgEl.value = '';
+        chat.scrollTop = chat.scrollHeight;
+
+        // Typing indicator
+        const typing = document.createElement("div");
+        typing.className = "message bot-message typing";
+        typing.innerHTML = `<div class='bubble'><i class='fas fa-robot'></i> mengetik...</div>`;
+        chat.appendChild(typing);
+        chat.scrollTop = chat.scrollHeight;
+
+        // Call backend
+        document.getElementById('sendBtn').disabled = true;
+        fetch('/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: new URLSearchParams({ message: msg })
+        }).then(r => r.text())
+            .then(text => {
+                typing.remove();
+                const botMessage = document.createElement("div");
+                botMessage.className = "message bot-message";
+                botMessage.innerHTML = `<div class='bubble'>${escapeHtml(text)}</div>`;
+                chat.appendChild(botMessage);
+                chat.scrollTop = chat.scrollHeight;
+            }).catch(err => {
+                typing.remove();
+                const botMessage = document.createElement("div");
+                botMessage.className = "message bot-message";
+                botMessage.innerHTML = `<div class='bubble'>Terjadi kesalahan. Silakan coba lagi.</div>`;
+                chat.appendChild(botMessage);
+            }).finally(() => document.getElementById('sendBtn').disabled = false);
+}
+
+function escapeHtml(unsafe) {
+        return unsafe
+                 .replaceAll('&', '&amp;')
+                 .replaceAll('<', '&lt;')
+                 .replaceAll('>', '&gt;')
+                 .replaceAll('"', '&quot;')
+                 .replaceAll("'", '&#039;');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+Mistral is a family of powerful open-weight language models designed for chat and text generation. They provide high-quality responses for conversational AI and completions.

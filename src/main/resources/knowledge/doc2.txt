@@ -1,0 +1,1 @@
+Retrieval-Augmented Generation (RAG) combines a retrieval step that finds relevant documents with a generation step that uses those documents to produce accurate answers. RAG helps ground model responses in external knowledge.
